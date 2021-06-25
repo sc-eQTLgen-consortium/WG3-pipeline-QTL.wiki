@@ -1,8 +1,6 @@
 # sc-eQTLGen Consortium WG3 Cookbook
 
-This is the cookbook for performing the single-cell eQTL analysis. This software allows for eQTL mapping using linear models and linear mixed models direct meta-analysis of such data through weighted Z-score analysis. 
-> This cookbook illustrates only a part of the capabilities of our software. See for other options the other parts of the [wiki](/).
-
+This is the cookbook for performing the single-cell eQTL analysis. This software allows for eQTL mapping using linear models and linear mixed models. Followed by a meta-analysis of such data through weighted Z-score analysis. 
 
 ## Questions or suggestions?
 You can contact the authors of this manual and software for questions or suggestions regarding the software or the manual 
@@ -15,10 +13,10 @@ You can contact the authors of this manual and software for questions or suggest
 
 ## Manual contents
 
-1. [Downloading the software and reference data](#downloading-the-software-and-reference-data)
-2. [Before you start](#before-you-start)
+1. [Before you start](#before-you-start)
+2. [Downloading the software and reference data](#downloading-the-software-and-reference-data)
 3. [Step-by-step eQTL analysis](#step-by-step-sc-eqtl-analysis)
-4. 
+4. [Meta-Analysis]
 
 ## Downloading the software and reference data
 You will need three programs to perform the QTL analysis. 
