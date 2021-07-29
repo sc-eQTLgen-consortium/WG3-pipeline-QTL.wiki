@@ -1,11 +1,14 @@
 # sc-eQTLGen Consortium WG3 Cookbook
 
-This is the cookbook for performing the single-cell eQTL analysis. This software allows for eQTL mapping using linear models and linear mixed models. Followed by a meta-analysis of such data through weighted Z-score analysis. 
+This is the cookbook for performing the single-cell eQTL analysis within the single-cell eQTLGen consortium. 
+This section of the pipeline describes the use of linear (mixed) models to map expression quantitative traits mapping.
+Followed by a meta-analysis of such data through weighted Z-score analysis. 
 
 ## Questions or suggestions?
 You can contact the authors of this manual and software for questions or suggestions regarding the software or the manual 
 
-> MJ,  Robert,
+> Marc Jan Bonder,  
+> Robert,
 > Maryna,
 > Monique,
 > westra.harmjan&nbsp;@&nbsp;gmail.com,
@@ -18,24 +21,26 @@ You can contact the authors of this manual and software for questions or suggest
 3. [Step-by-step eQTL analysis](#step-by-step-sc-eqtl-analysis)
 4. [Meta-Analysis]
 
+## Before you start
+This is the third step of the three step analysis in the sc-eQTLGen analysis, please make sure you have performed the QC and cell annotations in the other two steps.
+Like in the other steps we assume that you have basic knowledge on how to work with the command line, singularity and snakemake. If you are not sure about working with the command line, please have a look at our [introduction page](https://github.com/molgenis/systemsgenetics/wiki/CommandlineBasics) and/or check the information about [snakemake](https://snakemake.readthedocs.io/en/stable/tutorial/basics.html), and [Singularity](https://singularity-tutorial.github.io/)
+
 ## Downloading the software and reference data
-You will need three programs to perform the QTL analysis. 
+To run the steps required for the eQTL mapping you need 
 
 - The [PLINK](http://zzz.bwh.harvard.edu/plink/download.shtml) toolcase (v 1.07), to calculate MDS components.
-- The software to process and convert the genotype data, please download [Genotype Harmonizer](https://github.com/molgenis/systemsgenetics/wiki/Genotype%20Harmonizer%20Download) version **1.4.9**.
-- The actual QTL mapping software. The latest version for using is eQTLGen for both cis- and trans/PRS-eQTL phase is version **1.2.4F**. This adds additional functionality for PRS-eQTL analysis and is available under the eQTLGen shared account: ([Step 7 - Getting the account to the sharing server](#step-7---getting-the-account-to-the-sharing-server)) `/pipeline/eqtl-mapping-pipeline-1.2.4F-SNAPSHOT-dist.tar.gz`.
-<!---You can download version **1.2.4E** of the software from the FTP, or you can find it here: [eqtl-mapping-pipeline-1.2.4E-SNAPSHOT-dist.zip](https://molgenis26.target.rug.nl/downloads/eqtl-mapping-pipeline-1.2.4E-SNAPSHOT-dist.zip) or 
-[eqtl-mapping-pipeline-1.2.4E-SNAPSHOT-dist.tar.gz](https://molgenis26.target.rug.nl/downloads/eqtl-mapping-pipeline-1.2.4E-SNAPSHOT-dist.tar.gz)--->
+- The software to process and convert the genotype data, please download [Genotype Harmonizer](https://github.com/molgenis/systemsgenetics/wiki/Genotype%20Harmonizer%20Download) version **1.4.23**.
+- The actual QTL mapping software. For this we will use [limix_QTL](https://github.com/single-cell-genetics/limix_qtl/), installation instructions (both conda & singularity) can be found [here](https://github.com/single-cell-genetics/limix_qtl/wiki/Installation).
 
-Additionally you will need the following reference files:
+Additionally you will need the following (reference) files (which are also used in the previous steps):
 
-- Giant genotype reference file, which can be downloaded [here](ftp://share.sph.umich.edu/1000genomes/fullProject/2012.03.14/GIANT.phase1_release_v3.20101123.snps_indels_svs.genotypes.refpanel.ALL.vcf.gz.tgz).
-- The annotation files for the expression probes, which can be downloaded from the FTP. Please contact us if the annotation file for your platform is missing.
+- The annotation files for the gene expression data.
+- Chunking information for the QTL mapping phase.
+- The imputed genotypes (created during step 1).
+- The quality controlled single cell data (created during step 1).
+- The cell to donor mapping (created during step 1).
+- The cell annotation lables (created during step 2).
 
-## Before you start
-
-In this manual we assume that you have basic knowledge on how to work with the snakemake and the command line. If you are not sure about working with the command line, please have a look at our [introduction page](https://github.com/molgenis/systemsgenetics/wiki/CommandlineBasics) and/or check the information about the SNAKEMAKE (including the snakemake memory options). At each snakemake rule we supply the recomended settings and explanation.
-Snakemake installation is described at []. 
 
 > ## Uploading the results
 > We use an FTP server to collect all the results and log files. You can obtain an account via patrickdeelen&nbsp;@&nbsp;gmail.com. If you need any advice on how to work with a FTP server feel free to ask for help. Please also make sure to upload the log files of the steps where asked.
@@ -44,9 +49,9 @@ Snakemake installation is described at [].
 ## Step-by-step sc-eQTL analysis
 This is a step-by-step guide which will guide you through the eQTL mapping process using our software. Our general method consists of seven steps described below:
 
-* [Step 1 - Preparation of expression data](#step-1---preparation-of-expression-data)
+* [Step 1 - Preparation and formatting of the expression data](#step-1---preparation-and-formatting-of-expression-data)
 * [Step 2 - Preparation of genotype data](#step-2---preparation-of-genotype-data)
-* [Step 3 - Formatting expression data](#step-3---formatting-expression-data)
+* [Step 3 - Running the QTL mapping](#step-3---running-sc-eqtl-mapping)
 
 ## Definitions
 Throughout the manual, references to different full paths will be made. Here is an overview of these paths:
@@ -62,7 +67,7 @@ Throughout the manual, references to different full paths will be made. Here is 
 
 Descriptions of each of these files and their usage is detailed below, and their formats are described in the data formats section which can be found in the general QTL mapping documentation.
 
-## Step 1 - Preparation of expression data
+## Step 1 - Preparation and formatting of expression data
 > Because our software uses a nonparametric test by default, you can use virtually any continuous data as trait values to map a variety of QTL effects. However, currently the normalization tools provided with this package are focused on array-based expression data, array-based (Illumina) expression data, and preprocessed RNA-seq data (e.g. gene or transcript level quantified data) or (GC)-RMA processed Affymetrix data. 
 
 > Please format your expression data in a simple tab separated text file. The format of this file is described here: [Phenotype file, covariate file] (https://github.com/molgenis/systemsgenetics/wiki/File%20descriptions#phenotype-file-covariate-file).
@@ -200,7 +205,7 @@ Before continuing, now is a good time to check whether your files are in the cor
 * You have an `annotationFile` (you should have downloaded this from the FTP at the start).
 > * The identifiers of samples are identicial in your expression and genotype files. If not, you should make a file to link the proper samples. This file is called a `genotypeexpressioncoupling` file,  the format is described here: [Genotype - phenotype coupling](https://github.com/molgenis/systemsgenetics/wiki/File%20descriptions#genotype---phenotype-coupling). This file is not necessary if the names are already matched.
 
-## Step 3 - Running sc-eQTL mapping pipeline 
+## Step 3 - Running sc-eQTL mapping 
 
 /// explanation about snakemake file each variable and rule
 
