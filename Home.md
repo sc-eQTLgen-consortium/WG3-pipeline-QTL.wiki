@@ -210,5 +210,5 @@ Before continuing, now is a good time to check whether your files are in the cor
 ## Step 3 - Data upload  
 
 -->
-adaf
+We are currently working on step 2 and will update this page as soon as we have finalized these steps.
 
