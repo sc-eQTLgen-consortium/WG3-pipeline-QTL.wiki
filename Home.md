@@ -13,7 +13,7 @@ You can contact the authors of this manual and software for questions or suggest
 > Monique,
 > Harmjan Westra,
 > Lude Franke,
-
+<!---
 ## Manual contents
 
 1. [Before you start](#before-you-start)
@@ -110,7 +110,7 @@ If you ran the GenotypeHarmonizer per chromosome, you now need to merge all TriT
  
 Input arguments:`--in` is a semicolon-separated list of input TriTyper folders with information per chromosome, `--out` is the output location of the merged TriTyper data. Note: in case of problems try putting quotes (`"`) around your list of input folders
 
-<!---
+
 
 ## Step 2 - Preparation and formatting of expression data
 > Because our software uses a nonparametric test by default, you can use virtually any continuous data as trait values to map a variety of QTL effects. However, currently the normalization tools provided with this package are focused on array-based expression data, array-based (Illumina) expression data, and preprocessed RNA-seq data (e.g. gene or transcript level quantified data) or (GC)-RMA processed Affymetrix data. 
